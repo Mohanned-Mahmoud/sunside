@@ -1,109 +1,36 @@
-# SunSide — Vercel deployment
+# ☀️ SunSide
 
-This is a self-contained export of the SunSide app (sun-side seating planner)
-prepared to deploy on Vercel as a **single project**: the React/Vite frontend
-and the API run together under one domain, with the API implemented as
-Vercel Serverless Functions instead of a persistent Express server.
+**Find the shady seat on your commute.**
 
-This folder is independent of the main Replit `pnpm_workspace` project — it
-has its own `package.json` and does not depend on the workspace packages.
+SunSide is a clever travel companion designed to solve a universal commuter problem: the battle against the blinding, overheating sun during your journey. Whether you're taking a bus, a microbus, or a ride-share, there is always one side of the vehicle that is significantly more comfortable than the other.
 
-## Structure
+## 💡 The Idea
 
-```
-vercel-export/
-├── api/                      # Serverless functions (each file = one endpoint)
-│   ├── healthz.ts            # GET  /api/healthz
-│   ├── geocode.ts            # GET  /api/geocode?q=...
-│   ├── trip/analyze.ts       # POST /api/trip/analyze
-│   └── _lib/                 # Shared logic, not deployed as routes
-│       ├── schemas.ts        # Zod request/response validation
-│       ├── sunMath.ts        # Sun position / bearing / seating-side math
-│       ├── weather.ts        # Open-Meteo weather lookup
-│       └── routing.ts        # OSRM / OpenRouteService routing lookup
-├── src/                      # React frontend (components, pages, hooks)
-│   └── api-client/           # Generated-style API client (fetch wrappers + React Query hooks)
-├── index.html
-├── vite.config.ts
-└── vercel.json                # Rewrites: /api/* → functions, everything else → index.html
-```
+Instead of guessing or risking a "sun-burn" commute, SunSide uses real-time astronomy and routing data to tell you exactly which side of the vehicle will keep you in the shade. 
 
-All API calls from the frontend use **relative paths** (e.g. `fetch('/api/geocode?...')`),
-so they automatically work against whatever domain Vercel assigns — no
-hardcoded backend URL.
+By analyzing your specific route, the time of your departure, and the sun's precise position in the sky, SunSide calculates the "sun exposure" for both the left and right sides of your vehicle.
 
-## Environment variables
+## ✨ Key Features
 
-Copy `.env.example` to `.env` for local development:
+- **Smart Route Analysis**: Plan your entire trip with multiple legs. SunSide doesn't just look at the start and end; it analyzes the actual road path to see how the vehicle's orientation changes relative to the sun.
+- **Seating Recommendations**: Get a clear "Left" or "Right" recommendation based on the percentage of the trip spent in direct sunlight.
+- **Visual Sun Timeline**: See exactly when the sun will shift from one side to another during your journey, allowing you to decide if a short burst of sun is worth a better view.
+- **Weather Integration**: Real-time temperature data and heat badges (Hot, Warm, Cool) provide the necessary context—because a sunny seat in December is very different from a sunny seat in July.
+- **Vehicle Aware**: Support for various vehicle types (Bus, Microbus, Car) to ensure the analysis fits your mode of transport.
 
-```sh
-cp .env.example .env
-```
+## 🚀 How it Works
 
-- `ORS_API_KEY` — optional. Improves road-routing accuracy (Car/Bus/Microbus)
-  when OSRM's free public router is unavailable. The app works fully without it.
-- `TEMP_HOT_THRESHOLD` / `TEMP_WARM_THRESHOLD` — optional temperature
-  thresholds (°C) for the weather "Hot / Warm / Cool" badge. Defaults: 32 / 22.
+1. **Plan Your Trip**: Enter your starting point, destination, and departure time.
+2. **Map the Journey**: The app fetches the real road-routing data.
+3. **Calculate the Sun**: Using the date, time, and GPS coordinates, SunSide calculates the sun's azimuth (bearing) for every segment of the trip.
+4. **Determine the Shade**: By comparing the road's direction to the sun's position, it determines which side of the vehicle is facing the sun.
+5. **Get Your Result**: You receive a recommendation for the shadiest seat and a visual breakdown of the ride.
 
-**On Vercel**, these variables must be added under your project's
-**Settings → Environment Variables** in the Vercel dashboard — `.env` files
-are not deployed.
+## 🎯 Who is it for?
 
-## Local development
+- **Daily Commuters**: Who want to arrive at work fresh and not drenched in sweat.
+- **Long-Distance Travelers**: Who know that the wrong seat for 3 hours can make or break a trip.
+- **The Heat-Sensitive**: Anyone who finds direct sunlight distracting or uncomfortable.
 
-Install dependencies once:
-
-```sh
-npm install
-```
-
-Run the frontend + serverless functions together (recommended — this is what
-production will actually run):
-
-```sh
-npx vercel dev
-```
-
-The first run will ask you to link the folder to a Vercel project (choose
-"no" if you just want to test locally without linking yet, or link it if
-you're about to deploy). This serves the Vite frontend and the `/api/*`
-functions on the same local port.
-
-Alternatively, for frontend-only iteration with hot reload, run:
-
-```sh
-npm run dev
-```
-
-This starts plain `vite` and proxies `/api/*` requests to `http://localhost:3000`
-(see `vite.config.ts`) — so run `npx vercel dev` in a second terminal if you
-want working API calls while using this faster dev server.
-
-## Deploying to Vercel
-
-1. Push this folder to a GitHub repo (or push it as the root of its own repo).
-2. Go to [vercel.com/new](https://vercel.com/new) and import the repo.
-3. Vercel auto-detects Vite for the frontend and the `api/` folder for
-   serverless functions — no extra configuration needed beyond what's in
-   `vercel.json`.
-4. Add the environment variables listed above under **Settings → Environment
-   Variables** (all optional, but recommended for best routing accuracy).
-5. Deploy. Both the site and the API will be served from the same
-   `*.vercel.app` domain.
-
-Alternatively, deploy from the CLI:
-
-```sh
-npx vercel        # preview deployment
-npx vercel --prod # production deployment
-```
-
-## Notes
-
-- There is no `app.listen(...)` anywhere in this export — Vercel runs each
-  file in `api/` as its own isolated function per request, there is no
-  long-running server process.
-- The app is fully stateless — no database. Sun position, weather, and
-  routing are all computed per-request against free public APIs (Nominatim,
-  Open-Meteo, OSRM / OpenRouteService, and the `suncalc` library).
-"# sunside" 
+---
+*Stop guessing. Start lounging in the shade.*
